@@ -14,6 +14,7 @@
 
 #include <driver/gpio.h>
 #include <esp_log.h>
+#include <esp_timer.h>
 #include <arpa/inet.h>
 #include <cJSON.h>
 #include <algorithm>
@@ -938,6 +939,15 @@ void Application::HandleWakeWordDetectedEvent() {
     }
 
     auto state = GetDeviceState();
+    // Ignore wake-word hits shortly after entering idle. Startup sounds / AEC
+    // settling can otherwise cause a false trigger a few seconds later.
+    constexpr int64_t kWakeWordLockoutUs = 8 * 1000 * 1000;
+    if (state == kDeviceStateIdle && idle_entered_at_us_ > 0 &&
+        esp_timer_get_time() - idle_entered_at_us_ < kWakeWordLockoutUs) {
+        ESP_LOGW(TAG, "Ignoring wake word during idle lockout");
+        audio_service_.EnableWakeWordDetection(true);
+        return;
+    }
     auto wake_word = audio_service_.GetLastWakeWord();
     ESP_LOGI(TAG, "Wake word detected: %s (state: %d)", wake_word.c_str(), (int)state);
 
@@ -1056,6 +1066,7 @@ void Application::HandleStateChangedEvent() {
             }
             audio_service_.EnableVoiceProcessing(false);
             audio_service_.EnableWakeWordDetection(true);
+            idle_entered_at_us_ = esp_timer_get_time();
             break;
         case kDeviceStateConnecting:
             display->SetStatus(Lang::Strings::CONNECTING);
