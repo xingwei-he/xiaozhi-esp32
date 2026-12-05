@@ -181,6 +181,9 @@ choice BOARD_TYPE
     config BOARD_TYPE_BREAD_COMPACT_WIFI_CAM
         bool "Bread Compact Wi-Fi + LCD + Camera (面包板)"
         depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_C3_PRO_MINI
+        bool "C3 Pro Mini (OLED+I2S+VL53, 4MB)"
+        depends on IDF_TARGET_ESP32C3
     config BOARD_TYPE_CHD_ESP32S3_BOX
         bool "CHD ESP32-S3-BOX (虫洞)"
         depends on IDF_TARGET_ESP32S3

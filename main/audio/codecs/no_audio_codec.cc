@@ -16,10 +16,11 @@ NoAudioCodec::~NoAudioCodec() {
     }
 }
 
-NoAudioCodecDuplex::NoAudioCodecDuplex(int input_sample_rate, int output_sample_rate, gpio_num_t bclk, gpio_num_t ws, gpio_num_t dout, gpio_num_t din) {
+NoAudioCodecDuplex::NoAudioCodecDuplex(int input_sample_rate, int output_sample_rate, gpio_num_t bclk, gpio_num_t ws, gpio_num_t dout, gpio_num_t din, bool dc_block) {
     duplex_ = true;
     input_sample_rate_ = input_sample_rate;
     output_sample_rate_ = output_sample_rate;
+    dc_block_ = dc_block;
 
     i2s_chan_config_t chan_cfg = {
         .id = XIAOZHI_I2S_PORT(0),
@@ -250,6 +251,11 @@ int NoAudioCodec::Read(int16_t* dest, int samples) {
     samples = bytes_read / sizeof(int32_t);
     for (int i = 0; i < samples; i++) {
         int32_t value = bit32_buffer[i] >> 12;
+        if (dc_block_) {
+            int32_t filtered = value - dc_estimate_;
+            dc_estimate_ += (value - dc_estimate_) >> 8;
+            value = filtered;
+        }
         dest[i] = (value > INT16_MAX) ? INT16_MAX : (value < -INT16_MAX) ? -INT16_MAX : (int16_t)value;
     }
     return samples;
