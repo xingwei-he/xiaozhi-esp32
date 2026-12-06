@@ -66,6 +66,7 @@ function render() {
         b.onclick = (function(n) { return function() { pick(n); }; })(it[0]);
         d.appendChild(b);
       });
+      sec.appendChild(d);
       grid.appendChild(sec);
     });
   });
