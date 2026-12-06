@@ -359,7 +359,7 @@ public:
         vTaskDelay(pdMS_TO_TICKS(1000));
 #ifdef USE_ROBOEYES_EMOTION
         http_control_server_ = new HttpControlServer(&robo_eyes_);
-        http_control_server_->Start(EMOTION_HTTP_PORT);
+        http_control_server_->Start(HTTP_CONTROL_PORT);
 #endif
     }
 
