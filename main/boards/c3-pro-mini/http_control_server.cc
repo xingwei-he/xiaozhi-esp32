@@ -23,8 +23,9 @@ static const char kEmotionIndexHtml[] =
   #grid { margin: 12px auto; max-width: 420px; text-align: left; }
   .group { margin-bottom: 10px; }
   .group-title { font-size: 15px; color: #9cf; margin: 0 0 6px 4px; font-weight: bold; }
-  button { display: block; width: 100%; margin: 6px 0; padding: 14px; font-size: 18px;
-           background: #2a7; color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button { display: block; width: 100%; padding: 10px; font-size: 14px;
+           background: #2a7; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
   button:active { background: #3c9; }
   #status { font-size: 14px; color: #9cf; }
 </style>
@@ -59,6 +60,7 @@ function render() {
       h.textContent = g.cn;
       sec.appendChild(h);
       var d = document.createElement('div');
+      d.className = 'grid';
       g.items.forEach(function(it) {
         if (names.indexOf(it[0]) < 0) { return; }
         var b = document.createElement('button');
