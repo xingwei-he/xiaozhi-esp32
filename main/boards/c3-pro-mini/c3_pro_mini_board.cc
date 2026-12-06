@@ -9,6 +9,7 @@
 #include "oled_screen.h"
 #ifdef USE_ROBOEYES_EMOTION
 #include "roboeyes_emotion.h"
+#include "emotion_http_server.h"
 #endif
 
 #include <esp_log.h>
@@ -230,6 +231,7 @@ private:
     Button boot_button_;
 #ifdef USE_ROBOEYES_EMOTION
     RoboEyesEmotion robo_eyes_;
+    EmotionHttpServer* emotion_http_server_ = nullptr;
 #endif
 
     void InitializeI2c() {
@@ -350,6 +352,15 @@ public:
 #endif
         InitializeButtons();
         InitializeTools();
+    }
+
+    void StartNetwork() override {
+        WifiBoard::StartNetwork();
+        vTaskDelay(pdMS_TO_TICKS(1000));
+#ifdef USE_ROBOEYES_EMOTION
+        emotion_http_server_ = new EmotionHttpServer(&robo_eyes_);
+        emotion_http_server_->Start(EMOTION_HTTP_PORT);
+#endif
     }
 
     virtual Display* GetDisplay() override {

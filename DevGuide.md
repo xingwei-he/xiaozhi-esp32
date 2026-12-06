@@ -495,6 +495,22 @@ enum class OledScreenType {
 
 说明：RoboEyes 原生仅有 `DEFAULT/TIRED/ANGRY/HAPPY` 等基础能力；新增样式通过参数预设 + 帧缓冲后处理（心形/泪滴/眨单眼/墨镜线等）实现。speaking 前收到的 emotion 会先记录，进入 speaking 时应用。
 
+#### 5.4.8 表情控制 HTTP 服务器（表情按钮）
+
+`c3-pro-mini` 板上新增 `EmotionHttpServer`（`boards/c3-pro-mini/emotion_http_server.{h,cc}`），在 `StartNetwork()` 时随网络一起启动（端口 `EMOTION_HTTP_PORT=8080`）。
+
+| 端点 | 方法 | 说明 |
+|---|---|---|
+| `/` | GET | 表情按钮 HTML 页面（按钮列表来自 `/api/emotions`） |
+| `/api/emotions` | GET | JSON 数组：支持的表情名 |
+| `/api/emotion?expr=<name>` | GET | 应用指定表情；成功返回 `{"ok":true,"emotion":"<name>"}`，未知名返回 `{"ok":false,"error":"unknown_emotion"}` |
+
+用户通过页面按钮（或直接 `GET /api/emotion?expr=<name>`）挑选表情后，`RoboEyesEmotion::SetExpressionNow()`
+写入手动表情覆盖（`external_emotion_`），LVGL 定时器（~40ms）下一帧 `ApplyExpression()` 应用，
+不再走状态机默认的表情选择。
+
+注意：HTTP 回调线程只更新表情标记/状态，实际帧绘制仍在 LVGL 定时器任务里完成。
+
 ---
 
 ## 6. 第四阶段：功能开发——代码应该写在哪里

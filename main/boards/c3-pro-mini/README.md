@@ -19,3 +19,12 @@ python3 "$IDF_PATH/tools/idf.py" -p /dev/ttyACM0 flash monitor
   （上 16 行黄 + 下 48 行蓝，按区域分别镜像）或 `OledScreenType::kMono`（整屏镜像）；
   `DISPLAY_UPSIDE_DOWN` 控制是否开启上下镜像。
 - VL53 目前只做 XSHUT 使能与 I2C 0x29 探测（日志可见），测距驱动/MCP 工具待后续实现。
+
+## 表情控制 HTTP 服务器
+
+板上运行 `EmotionHttpServer`（端口 `EMOTION_HTTP_PORT=8080`），用户可通过浏览器按钮
+（或直接 `GET /api/emotion?expr=<name>`）挑选表情，使屏幕显示对应表情：
+
+- `GET /` → 表情按钮页面（从 `/api/emotions` 拉取支持的表情名）。
+- `GET /api/emotions` → JSON 数组，如 `["neutral","happy",...]`.
+- `GET /api/emotion?expr=cool` → 应用 `cool`；未知表情返回 `{"ok":false,"error":"unknown_emotion"}`。

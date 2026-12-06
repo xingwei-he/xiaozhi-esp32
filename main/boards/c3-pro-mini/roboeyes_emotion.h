@@ -32,6 +32,12 @@ public:
     void SetUpsideDown(bool on) { upside_down_ = on; }
     // Map an LLM/display emotion name to a RoboEyes expression.
     void SetEmotion(const char* emotion);
+    // Instantly switch to an expression picked from the control UI (HTTP button).
+    void SetExpressionNow(const char* emotion);
+    // Whether the given LLM/display emotion name is a supported RoboEyes expression.
+    static bool IsSupportedEmotion(const char* name);
+    // Names of all supported expressions.
+    static const std::vector<std::string>& SupportedEmotionNames();
     // Show centered status text in the blue region (replaces original UI).
     void SetStatusText(const std::string& text);
 
@@ -61,6 +67,7 @@ private:
     std::vector<std::pair<lv_obj_t*, bool>> original_ui_;
     bool original_ui_hidden_ = false;
     bool upside_down_ = false;
+    bool external_emotion_ = false;  // user-picked expression overrides state-driven rule
     lv_obj_t* text_container_ = nullptr;
     lv_obj_t* text_label_ = nullptr;
     std::string status_text_;

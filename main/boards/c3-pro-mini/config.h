@@ -49,6 +49,9 @@
 #define DISPLAY_UPSIDE_DOWN 1
 #endif
 
+// 表情控制 HTTP 服务器端口（浏览器 /api/emotion 接口）。
+#define EMOTION_HTTP_PORT 8080
+
 // BOOT 按键（若你的板子 BOOT 在 GPIO0，改这里）
 #define BOOT_BUTTON_GPIO GPIO_NUM_9
 

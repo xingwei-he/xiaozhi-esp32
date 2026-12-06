@@ -51,30 +51,53 @@ struct EyePreset {
     bool center;
 };
 
+struct EmotionEntry {
+    const char* name;
+    int emotion;
+};
+
+const EmotionEntry kEmotionTable[] = {
+    {"neutral", EYE_NEUTRAL},
+    {"happy", EYE_HAPPY},
+    {"laughing", EYE_LAUGHING},
+    {"funny", EYE_FUNNY},
+    {"sad", EYE_SAD},
+    {"angry", EYE_ANGRY},
+    {"crying", EYE_CRYING},
+    {"loving", EYE_LOVING},
+    {"embarrassed", EYE_EMBARRASSED},
+    {"surprised", EYE_SURPRISED},
+    {"suprised", EYE_SURPRISED},
+    {"shocked", EYE_SHOCKED},
+    {"thinking", EYE_THINKING},
+    {"winking", EYE_WINKING},
+    {"cool", EYE_COOL},
+    {"relaxed", EYE_RELAXED},
+    {"delicious", EYE_DELICIOUS},
+    {"kissy", EYE_KISSY},
+    {"confident", EYE_CONFIDENT},
+    {"sleepy", EYE_SLEEPY},
+    {"silly", EYE_SILLY},
+    {"confused", EYE_CONFUSED},
+};
+
+bool LookupEmotion(const char* name, int& emotion) {
+    if (name == nullptr) {
+        return false;
+    }
+    for (const auto& entry : kEmotionTable) {
+        if (strcmp(name, entry.name) == 0) {
+            emotion = entry.emotion;
+            return true;
+        }
+    }
+    return false;
+}
+
 EyeEmotion EmotionFromName(const char* name) {
-    if (name == nullptr) return EYE_NEUTRAL;
-    if (strcmp(name, "neutral") == 0) return EYE_NEUTRAL;
-    if (strcmp(name, "happy") == 0) return EYE_HAPPY;
-    if (strcmp(name, "laughing") == 0) return EYE_LAUGHING;
-    if (strcmp(name, "funny") == 0) return EYE_FUNNY;
-    if (strcmp(name, "sad") == 0) return EYE_SAD;
-    if (strcmp(name, "angry") == 0) return EYE_ANGRY;
-    if (strcmp(name, "crying") == 0) return EYE_CRYING;
-    if (strcmp(name, "loving") == 0) return EYE_LOVING;
-    if (strcmp(name, "embarrassed") == 0) return EYE_EMBARRASSED;
-    if (strcmp(name, "surprised") == 0 || strcmp(name, "suprised") == 0) return EYE_SURPRISED;
-    if (strcmp(name, "shocked") == 0) return EYE_SHOCKED;
-    if (strcmp(name, "thinking") == 0) return EYE_THINKING;
-    if (strcmp(name, "winking") == 0) return EYE_WINKING;
-    if (strcmp(name, "cool") == 0) return EYE_COOL;
-    if (strcmp(name, "relaxed") == 0) return EYE_RELAXED;
-    if (strcmp(name, "delicious") == 0) return EYE_DELICIOUS;
-    if (strcmp(name, "kissy") == 0) return EYE_KISSY;
-    if (strcmp(name, "confident") == 0) return EYE_CONFIDENT;
-    if (strcmp(name, "sleepy") == 0) return EYE_SLEEPY;
-    if (strcmp(name, "silly") == 0) return EYE_SILLY;
-    if (strcmp(name, "confused") == 0) return EYE_CONFUSED;
-    return EYE_NEUTRAL;
+    int emotion = EYE_NEUTRAL;
+    LookupEmotion(name, emotion);
+    return static_cast<EyeEmotion>(emotion);
 }
 
 EyePreset PresetFor(EyeEmotion e) {
@@ -469,6 +492,31 @@ void RoboEyesEmotion::SetEmotion(const char* emotion) {
     // idle/connecting keep previous rule (neutral/default expression).
 }
 
+bool RoboEyesEmotion::IsSupportedEmotion(const char* name) {
+    int emotion = EYE_NEUTRAL;
+    return LookupEmotion(name, emotion);
+}
+
+const std::vector<std::string>& RoboEyesEmotion::SupportedEmotionNames() {
+    static const std::vector<std::string> kNames = {
+        "neutral", "happy", "laughing", "funny", "sad", "angry", "crying", "loving",
+        "embarrassed", "surprised", "shocked", "thinking", "winking", "cool", "relaxed",
+        "delicious", "kissy", "confident", "sleepy", "silly", "confused",
+    };
+    return kNames;
+}
+
+void RoboEyesEmotion::SetExpressionNow(const char* emotion) {
+    int requested = EYE_NEUTRAL;
+    if (!LookupEmotion(emotion, requested)) {
+        return;
+    }
+    requested_emotion_ = requested;
+    // An expression picked from the control UI overrides the state-driven rule;
+    // the LVGL timer tick applies it on the next frame.
+    external_emotion_ = true;
+}
+
 void RoboEyesEmotion::EnsureTextLabel() {
     if (text_container_ != nullptr) {
         return;
@@ -598,7 +646,12 @@ void RoboEyesEmotion::UpdateVisibilityAndDraw() {
     }
 
     if (show_roboeyes) {
-        if (applied_state_ != static_cast<int>(state)) {
+        if (external_emotion_) {
+            // Expression picked from the control UI (e.g. HTTP button): override
+            // the state-driven expression until the next pick.
+            ApplyExpression(static_cast<EyeEmotion>(requested_emotion_));
+            external_emotion_ = false;
+        } else if (applied_state_ != static_cast<int>(state)) {
             applied_state_ = static_cast<int>(state);
             if (state == kDeviceStateListening) {
                 // Rule 1: listening -> neutral DEFAULT, centered, blink only.
