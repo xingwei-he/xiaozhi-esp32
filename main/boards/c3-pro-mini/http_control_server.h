@@ -1,5 +1,5 @@
-#ifndef EMOTION_HTTP_SERVER_H
-#define EMOTION_HTTP_SERVER_H
+#ifndef HTTP_CONTROL_SERVER_H
+#define HTTP_CONTROL_SERVER_H
 
 #include <esp_http_server.h>
 
@@ -14,21 +14,21 @@ class RoboEyesEmotion;
  *   GET /api/emotions -> JSON array of supported expression names
  *   GET /api/emotion?expr=<name> -> apply the named expression
  */
-class EmotionHttpServer {
+class HttpControlServer {
 public:
-    explicit EmotionHttpServer(RoboEyesEmotion* robo_eyes);
-    ~EmotionHttpServer();
+    explicit HttpControlServer(RoboEyesEmotion* robo_eyes);
+    ~HttpControlServer();
 
     bool Start(int port = 8080);
     void Stop();
 
-    static esp_err_t emotion_handler(httpd_req_t* req);
-    static esp_err_t emotion_list_handler(httpd_req_t* req);
-    static esp_err_t index_handler(httpd_req_t* req);
+    static esp_err_t control_handler(httpd_req_t* req);
+    static esp_err_t control_list_handler(httpd_req_t* req);
+    static esp_err_t control_index_handler(httpd_req_t* req);
 
 private:
     RoboEyesEmotion* robo_eyes_ = nullptr;
     httpd_handle_t server_handle_ = nullptr;
 };
 
-#endif  // EMOTION_HTTP_SERVER_H
+#endif  // HTTP_CONTROL_SERVER_H

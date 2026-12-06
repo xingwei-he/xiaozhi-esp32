@@ -1,4 +1,4 @@
-#include "emotion_http_server.h"
+#include "http_control_server.h"
 #include "roboeyes_emotion.h"
 
 #include <application.h>
@@ -7,7 +7,7 @@
 #include <esp_http_server.h>
 #include <stdio.h>
 
-#define TAG "EmotionHTTP"
+#define TAG "HttpControl"
 
 static const char kEmotionIndexHtml[] =
     R"rawliteral(
@@ -55,11 +55,11 @@ render();
 </html>
 )rawliteral";
 
-EmotionHttpServer::EmotionHttpServer(RoboEyesEmotion* robo_eyes) : robo_eyes_(robo_eyes) {}
+HttpControlServer::HttpControlServer(RoboEyesEmotion* robo_eyes) : robo_eyes_(robo_eyes) {}
 
-EmotionHttpServer::~EmotionHttpServer() { Stop(); }
+HttpControlServer::~HttpControlServer() { Stop(); }
 
-bool EmotionHttpServer::Start(int port) {
+bool HttpControlServer::Start(int port) {
     if (server_handle_ != nullptr) {
         return false;
     }
@@ -68,53 +68,53 @@ bool EmotionHttpServer::Start(int port) {
     config.max_open_sockets = 7;
     config.ctrl_port = 32769;
 
-    httpd_uri_t emotion_uri = {
+    httpd_uri_t control_uri = {
         .uri = "/api/emotion",
         .method = HTTP_GET,
-        .handler = &EmotionHttpServer::emotion_handler,
+        .handler = &HttpControlServer::control_handler,
         .user_ctx = robo_eyes_,
     };
-    httpd_uri_t emotion_list_uri = {
+    httpd_uri_t control_list_uri = {
         .uri = "/api/emotions",
         .method = HTTP_GET,
-        .handler = &EmotionHttpServer::emotion_list_handler,
+        .handler = &HttpControlServer::control_list_handler,
         .user_ctx = robo_eyes_,
     };
-    httpd_uri_t index_uri = {
+    httpd_uri_t control_index_uri = {
         .uri = "/",
         .method = HTTP_GET,
-        .handler = &EmotionHttpServer::index_handler,
+        .handler = &HttpControlServer::control_index_handler,
         .user_ctx = robo_eyes_,
     };
 
     if (httpd_start(&server_handle_, &config) != ESP_OK) {
         return false;
     }
-    if (httpd_register_uri_handler(server_handle_, &emotion_uri) != ESP_OK) {
+    if (httpd_register_uri_handler(server_handle_, &control_uri) != ESP_OK) {
         Stop();
         return false;
     }
-    if (httpd_register_uri_handler(server_handle_, &emotion_list_uri) != ESP_OK) {
+    if (httpd_register_uri_handler(server_handle_, &control_list_uri) != ESP_OK) {
         Stop();
         return false;
     }
-    if (httpd_register_uri_handler(server_handle_, &index_uri) != ESP_OK) {
+    if (httpd_register_uri_handler(server_handle_, &control_index_uri) != ESP_OK) {
         Stop();
         return false;
     }
-    ESP_LOGI(TAG, "Emotion HTTP server started on port %d", port);
+    ESP_LOGI(TAG, "HttpControlServer started on port %d", port);
     return true;
 }
 
-void EmotionHttpServer::Stop() {
+void HttpControlServer::Stop() {
     if (server_handle_ != nullptr) {
         httpd_stop(server_handle_);
         server_handle_ = nullptr;
-        ESP_LOGI(TAG, "Emotion HTTP server stopped");
+        ESP_LOGI(TAG, "HttpControlServer stopped");
     }
 }
 
-esp_err_t EmotionHttpServer::emotion_handler(httpd_req_t* req) {
+esp_err_t HttpControlServer::control_handler(httpd_req_t* req) {
     RoboEyesEmotion* robo_eyes = static_cast<RoboEyesEmotion*>(req->user_ctx);
     const size_t query_len = httpd_req_get_url_query_len(req);
     if (query_len > 0) {
@@ -141,11 +141,11 @@ esp_err_t EmotionHttpServer::emotion_handler(httpd_req_t* req) {
             }
         }
     }
-    httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "unknown emotion endpoint");
+    httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "unknown control endpoint");
     return ESP_OK;
 }
 
-esp_err_t EmotionHttpServer::emotion_list_handler(httpd_req_t* req) {
+esp_err_t HttpControlServer::control_list_handler(httpd_req_t* req) {
     cJSON* root = cJSON_CreateArray();
     if (root == nullptr) {
         httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "emotion list alloc failed");
@@ -167,7 +167,7 @@ esp_err_t EmotionHttpServer::emotion_list_handler(httpd_req_t* req) {
     return ESP_OK;
 }
 
-esp_err_t EmotionHttpServer::index_handler(httpd_req_t* req) {
+esp_err_t HttpControlServer::control_index_handler(httpd_req_t* req) {
     httpd_resp_set_type(req, "text/html");
     httpd_resp_send(req, kEmotionIndexHtml, HTTPD_RESP_USE_STRLEN);
     return ESP_OK;

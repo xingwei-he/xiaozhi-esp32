@@ -497,7 +497,7 @@ enum class OledScreenType {
 
 #### 5.4.8 表情控制 HTTP 服务器（表情按钮）
 
-`c3-pro-mini` 板上新增 `EmotionHttpServer`（`boards/c3-pro-mini/emotion_http_server.{h,cc}`），在 `StartNetwork()` 时随网络一起启动（端口 `EMOTION_HTTP_PORT=8080`）。
+`c3-pro-mini` 板上新增 `HttpControlServer`（`boards/c3-pro-mini/http_control_server.{h,cc}`），在 `StartNetwork()` 时随网络一起启动（端口 `EMOTION_HTTP_PORT=8080`）。
 
 | 端点 | 方法 | 说明 |
 |---|---|---|

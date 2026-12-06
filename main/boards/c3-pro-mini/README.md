@@ -22,7 +22,7 @@ python3 "$IDF_PATH/tools/idf.py" -p /dev/ttyACM0 flash monitor
 
 ## 表情控制 HTTP 服务器
 
-板上运行 `EmotionHttpServer`（端口 `EMOTION_HTTP_PORT=8080`），用户可通过浏览器按钮
+板上运行 `HttpControlServer`（端口 `EMOTION_HTTP_PORT=8080`），用户可通过浏览器按钮
 （或直接 `GET /api/emotion?expr=<name>`）挑选表情，使屏幕显示对应表情：
 
 - `GET /` → 表情按钮页面（从 `/api/emotions` 拉取支持的表情名）。
