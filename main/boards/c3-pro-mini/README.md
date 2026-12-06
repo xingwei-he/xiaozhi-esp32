@@ -25,6 +25,6 @@ python3 "$IDF_PATH/tools/idf.py" -p /dev/ttyACM0 flash monitor
 板上运行 `HttpControlServer`（端口 `HTTP_CONTROL_PORT=8080`），用户可通过浏览器按钮
 （或直接 `GET /api/emotion?expr=<name>`）挑选表情，使屏幕显示对应表情：
 
-- `GET /` → 表情按钮页面（从 `/api/emotions` 拉取支持的表情名）。
+- `GET /` → 表情按钮页面（按情绪类别分组展示，每个按钮文案为 “英文 / 中文”，如 `happy / 开心`；按钮列表来自 `/api/emotions`）。
 - `GET /api/emotions` → JSON 数组，如 `["neutral","happy",...]`.
 - `GET /api/emotion?expr=cool` → 应用 `cool`；未知表情返回 `{"ok":false,"error":"unknown_emotion"}`。

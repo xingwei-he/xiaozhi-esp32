@@ -20,9 +20,11 @@ static const char kEmotionIndexHtml[] =
 <style>
   body { font-family: sans-serif; background: #111; color: #eee; text-align: center; padding: 12px; }
   h2 { margin-bottom: 8px; }
-  #grid { margin: 12px auto; max-width: 420px; }
+  #grid { margin: 12px auto; max-width: 420px; text-align: left; }
+  .group { margin-bottom: 10px; }
+  .group-title { font-size: 15px; color: #9cf; margin: 0 0 6px 4px; font-weight: bold; }
   button { display: block; width: 100%; margin: 6px 0; padding: 14px; font-size: 18px;
-           background: #2a7; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+           background: #2a7; color: #fff; border: none; border-radius: 10px; cursor: pointer; }
   button:active { background: #3c9; }
   #status { font-size: 14px; color: #9cf; }
 </style>
@@ -32,15 +34,39 @@ static const char kEmotionIndexHtml[] =
 <div id="grid"></div>
 <p id="status">Tap an expression</p>
 <script>
+var GROUPS = [
+  { id: 'happy',     cn: '开心',   items: [['happy', '开心'], ['laughing', '欢笑'], ['funny', '搞笑'], ['silly', '好玩'], ['winking', '眨眼']] },
+  { id: 'sad',       cn: '难过',   items: [['sad', '难过'], ['crying', '流泪']] },
+  { id: 'angry',     cn: '生气',   items: [['angry', '生气']] },
+  { id: 'loving',    cn: '爱意',   items: [['loving', '爱意'], ['kissy', '亲吻'], ['delicious', '美味']] },
+  { id: 'surprised', cn: '惊讶',   items: [['surprised', '惊讶'], ['shocked', '震惊']] },
+  { id: 'think',     cn: '思考',   items: [['thinking', '思考'], ['confused', '困惑']] },
+  { id: 'relax',     cn: '放松',   items: [['relaxed', '放松'], ['sleepy', '困倦'], ['cool', '酷'], ['confident', '自信']] },
+  { id: 'shy',       cn: '害羞',   items: [['embarrassed', '害羞']] },
+  { id: 'neutral',   cn: '中性',   items: [['neutral', '中性']] },
+];
 function render() {
-  fetch('/api/emotions').then(function(r) { return r.json(); }).then(function(names) {
+  return fetch('/api/emotions').then(function(r) { return r.json(); }).then(function(names) {
     var grid = document.getElementById('grid');
     grid.innerHTML = '';
-    names.forEach(function(n) {
-      var b = document.createElement('button');
-      b.textContent = n;
-      b.onclick = function() { pick(n); };
-      grid.appendChild(b);
+    GROUPS.forEach(function(g) {
+      var has = g.items.some(function(it) { return names.indexOf(it[0]) >= 0; });
+      if (!has) { return; }
+      var sec = document.createElement('div');
+      sec.className = 'group';
+      var h = document.createElement('h3');
+      h.className = 'group-title';
+      h.textContent = g.cn;
+      sec.appendChild(h);
+      var d = document.createElement('div');
+      g.items.forEach(function(it) {
+        if (names.indexOf(it[0]) < 0) { return; }
+        var b = document.createElement('button');
+        b.textContent = it[0] + ' / ' + it[1];
+        b.onclick = (function(n) { return function() { pick(n); }; })(it[0]);
+        d.appendChild(b);
+      });
+      grid.appendChild(sec);
     });
   });
 }

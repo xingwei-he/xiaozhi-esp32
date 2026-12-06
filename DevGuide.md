@@ -501,7 +501,7 @@ enum class OledScreenType {
 
 | 端点 | 方法 | 说明 |
 |---|---|---|
-| `/` | GET | 表情按钮 HTML 页面（按钮列表来自 `/api/emotions`） |
+| `/` | GET | 表情按钮 HTML 页面（按情绪类别分组展示，每个按钮文案为 “英文 / 中文”，如 `happy / 开心`；按钮列表来自 `/api/emotions`） |
 | `/api/emotions` | GET | JSON 数组：支持的表情名 |
 | `/api/emotion?expr=<name>` | GET | 应用指定表情；成功返回 `{"ok":true,"emotion":"<name>"}`，未知名返回 `{"ok":false,"error":"unknown_emotion"}` |
 
