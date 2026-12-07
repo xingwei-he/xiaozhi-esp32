@@ -111,7 +111,18 @@ EyePreset PresetFor(EyeEmotion e) {
         case EYE_SAD:        p.mood = TIRED; p.position = S; p.center = false; break;
         case EYE_ANGRY:      p.mood = ANGRY; break;
         case EYE_CRYING:     p.mood = TIRED; p.position = S; p.center = false; p.sweat = true; break;
-        case EYE_LOVING:     p.mood = HAPPY; p.curious = false; break;
+        case EYE_LOVING: {
+            // Loving: heart eyes on neutral-style centred geometry; blinking
+            // follows the neutral autoblinker behaviour (one blink at a time).
+            p.mood = HAPPY;
+            p.curious = false;
+            p.width = 36;
+            p.height = 36;
+            p.radius = 8;
+            p.position = DEFAULT;
+            p.center = true;
+            break;
+        }
         case EYE_EMBARRASSED:p.mood = DEFAULT; p.position = SW; p.center = false; p.width = 30; p.height = 28; break;
         case EYE_SURPRISED:  p.mood = DEFAULT; p.curious = true; p.width = 44; p.height = 44; p.radius = 10; break;
         case EYE_SHOCKED:    p.mood = DEFAULT; p.curious = true; p.width = 46; p.height = 46; p.radius = 10; p.hflicker = true; break;
