@@ -20,7 +20,7 @@ static const char kEmotionIndexHtml[] =
 <style>
   body { font-family: sans-serif; background: #111; color: #eee; text-align: center; padding: 12px; }
   h2 { margin-bottom: 8px; }
-  #grid { margin: 12px auto; max-width: 420px; text-align: left; }
+  #grid { margin: 12px auto; max-width: 900px; text-align: left; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
   .group { margin-bottom: 10px; }
   .group-title { font-size: 15px; color: #9cf; margin: 0 0 6px 4px; font-weight: bold; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
